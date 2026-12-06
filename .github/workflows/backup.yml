@@ -1,0 +1,16 @@
+# Daily backup trigger for hosts without Vercel cron (Cloudflare). Calls /api/backup with CRON_SECRET.
+# Required: repository variable BACKUP_URL (e.g. https://hand-and-foot.<account>.workers.dev/api/backup), CRON_SECRET.
+# Leave BACKUP_URL unset while running on Vercel (its own cron in vercel.json does the job).
+name: Daily backup
+
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    if: ${{ vars.BACKUP_URL != '' }}
+    steps:
+      - run: curl --fail-with-body -sS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.BACKUP_URL }}"

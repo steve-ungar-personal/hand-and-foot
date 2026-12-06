@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hand-and-foot",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true }
+  // Secrets (set in the Cloudflare dashboard or with `wrangler secret put`):
+  //   DATABASE_URL, APP_PASSWORD, SESSION_SECRET, CRON_SECRET
+  // Optional backup storage: create an R2 bucket and uncomment.
+  // "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "hand-and-foot-backups" }]
+}

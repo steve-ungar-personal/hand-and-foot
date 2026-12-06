@@ -58,3 +58,17 @@ Local dev needs no password. To try the sign-in locally, set both variables in `
   leagues and teams to `backups/` in Blob storage. One-time setup in Vercel: connect a **private** Blob
   store to the project (Storage tab), add a `CRON_SECRET` environment variable (a long random string)
   for Production, then redeploy. Download backups from the store's page. Each successful run deletes backups older than 90 days.
+
+## Cloudflare (alternative host, branch `cloudflare`)
+
+The same code runs on Vercel or Cloudflare Workers (via OpenNext). Vercel deploys from `main`; Cloudflare deploys from the `cloudflare` branch (`.github/workflows/deploy-cloudflare.yml`).
+
+One-time setup:
+
+1. Cloudflare account (free). Create an API token from the *Edit Cloudflare Workers* template.
+2. GitHub repo secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+3. Push the branch once, then set the app's secrets on the Worker: `npx wrangler secret put DATABASE_URL` (same Neon URL as Vercel), `APP_PASSWORD`, `SESSION_SECRET`, `CRON_SECRET`.
+4. Backups: create an R2 bucket `hand-and-foot-backups`, uncomment `r2_buckets` in `wrangler.jsonc`. Set the GitHub repo *variable* `BACKUP_URL` to `https://<worker>/api/backup` and the secret `CRON_SECRET`; `.github/workflows/backup.yml` calls it daily. Leave `BACKUP_URL` unset while on Vercel.
+5. Country block (free): Cloudflare dashboard → Security → WAF → Custom rules → *Country is not in US, Norway* → Block.
+
+Local: `npm run cf:preview`. Node-runtime `proxy.ts` is experimental on OpenNext; the password gate was checked locally (redirect, 401, login cookie).

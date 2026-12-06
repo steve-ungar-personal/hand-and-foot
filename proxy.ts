@@ -5,8 +5,8 @@ import { COOKIE, authMode, sessionCookie, validSession } from "@/lib/auth";
 const ALLOWED_COUNTRIES = ["US", "NO"];
 
 export function proxy(req: NextRequest) {
-  // Vercel sets this header in production; absent in local dev.
-  const country = req.headers.get("x-vercel-ip-country");
+  // Vercel or Cloudflare sets one of these in production; both absent in local dev.
+  const country = req.headers.get("x-vercel-ip-country") ?? req.headers.get("cf-ipcountry");
   if (country && !ALLOWED_COUNTRIES.includes(country)) return new NextResponse("Forbidden", { status: 403 });
 
   const mode = authMode();
