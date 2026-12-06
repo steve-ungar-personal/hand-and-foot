@@ -13,4 +13,5 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ vars.BACKUP_URL != '' }}
     steps:
-      - run: curl --fail-with-body -sS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.BACKUP_URL }}"
+      - run: |
+          curl --fail-with-body -sS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.BACKUP_URL }}"
